@@ -25,7 +25,9 @@ permissions:
 jobs:
   publish-ios-simulator-runner:
     name: Publish iOS Simulator Runner
-    runs-on: blacksmith-6vcpu-macos-26
+    # Xcode 27 is this image's default. Limrun hosts load XCTest from their own Xcode 27, and the
+    # packaging step refuses a runner from an older Xcode, which would embed XCTest.
+    runs-on: blacksmith-6vcpu-macos-27
     timeout-minutes: 90
     env:
       AGENT_DEVICE_XCUITEST_PLATFORM: ios
@@ -50,16 +52,6 @@ jobs:
           VERSION="${TAG_NAME#v}"
           echo "tag=$TAG_NAME" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-        shell: bash
-
-      # Limrun simulators run iOS 26 and cannot reach this machine's Xcode. Xcode 26 embeds XCTest in
-      # the runner app; Xcode 27 leaves it out, and the packaging step refuses such a runner.
-      - name: Select Xcode 26
-        run: |
-          set -euo pipefail
-          XCODE_APP="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n 1)"
-          echo "DEVELOPER_DIR=${XCODE_APP}/Contents/Developer" >> "$GITHUB_ENV"
-          echo "Using ${XCODE_APP}"
         shell: bash
 
       - name: Build iOS simulator runner
