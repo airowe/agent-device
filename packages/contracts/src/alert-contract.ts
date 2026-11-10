@@ -1,4 +1,11 @@
 export const ALERT_POLL_INTERVAL_MS = 300;
+/**
+ * The minimum budget for a retry of `alert accept` or `alert dismiss` through the XCTest runner.
+ * A read cut off by the runner's main-thread watchdog is reported as `MAIN_THREAD_TIMEOUT`, not
+ * absence. Live late-prompt reads were accepted up to 1492 ms; three were cut off at 1502–1610 ms.
+ * `alert wait` and the macOS helper do not use it.
+ */
+export const ALERT_MIN_READ_BUDGET_MS = 1_500;
 export const DEFAULT_ALERT_TIMEOUT_MS = 10_000;
 export const ALERT_ACTION_RETRY_MS = 2_000;
 
@@ -189,6 +196,16 @@ export const ALERT_CAPTURE_UNDECIDED_REASON = 'alert_capture_undecided';
 
 export const ALERT_ACTIONS = ['get', 'accept', 'dismiss', 'wait'] as const;
 export type AlertAction = (typeof ALERT_ACTIONS)[number];
+
+/**
+ * The one parse of an `alert` subaction: case-insensitive, matching how the registry classifies
+ * it for ref frames and recording. Returns undefined for an unknown word; each caller supplies
+ * its own default for an absent subaction and its own refusal.
+ */
+export function parseAlertAction(raw: string): AlertAction | undefined {
+  const action = raw.toLowerCase();
+  return ALERT_ACTIONS.find((candidate) => candidate === action);
+}
 
 export type AlertPlatform = 'android' | 'ios' | 'macos';
 

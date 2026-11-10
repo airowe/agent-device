@@ -3,7 +3,7 @@
 ## Status
 
 Accepted. Staged adoption completed on 2026-08-27.
-The screen-recording amendment in ADR 0024 remains proposed.
+The screen-recording amendment in ADR 0024 is accepted; its rollout (ADR 0024 section 7) is incomplete.
 
 ## Rules at a glance
 
@@ -144,14 +144,14 @@ Evidence must suit the helper; wall-clock behavior alone is insufficient.
 
 ### 5. Durable resources are reattachable by the same owner
 
-> **Proposed amendment (ADR 0024, 2026-09-14), `screen-recording` only.**
+> **Accepted amendment (ADR 0024, proposed 2026-09-14), `screen-recording` only. Its rollout is incomplete.**
 > Screen recording would use stop-and-collect, with identity proof renewed at signal time.
 > It would retain the manifest, destructive-step fences, and completed replay.
 > Backend `stop(target, budget)` and `collect` would replace `reattach` and `cleanup`.
 > This kind would remove cleanup-pending and the admission ledger, record recorder observation and native-path disposition beside the committed export, and archive each fence generation until both settle.
 > For each durable kind, failed finish would no longer imply forced cleanup once its failed-finish test states retry requirements.
 > App-log, audio-probe, and perf-capture would retain the recovery contracts unchanged.
-> ADR 0024 owns the rationale, matrix, and tests. This proposal takes effect only when accepted.
+> ADR 0024 owns the rationale, matrix, tests, and the remaining rollout steps. Until its step 4 lands, screen recording keeps `reattach` and `cleanup`.
 
 Durable work uses a process-local live handle and a bounded, versioned descriptor for recovery by the exact runtime owner.
 Destructive operations hold the ownership lease across fence validation, the native side effect, and the persisted transition, or use a token atomically enforced by the native or provider operation.
@@ -220,7 +220,7 @@ Startup recovery is triggered only by persisted durable manifests or platform-ow
 Daemon shutdown first detaches helper managers for handoff, then stops each still-owned generation at most once after session resources finalize.
 Each domain owns its isolated session-teardown step; there is no generic lifecycle-hook API.
 Test-IME restoration is durable device state with marker recovery; helper stops follow platform policy; close-time cleanup uses neutral owner services.
-Android test-IME marker and web browser orphan startup recovery still need to move to the evidence-triggered pattern when their owning domains migrate.
+Android test-IME marker recovery already runs only on recovery evidence; web browser orphan startup cleanup still needs to move to the evidence-triggered pattern when its owning domain migrates.
 
 ### 11. The platform-services port carries host asks that bind no device
 
@@ -264,7 +264,7 @@ These targets are proposed defaults, not accepted commitments or authorization f
 The proposed daemon top-level footprint is at most 60; its [measured baseline](../evidence/daemon-footprint-baseline-2026-09-02.md) is evidence, not a commitment.
 The baseline counted top-level files of the old root daemon directory; since the daemon moved into layer folders in `@agent-device/daemon`, the target needs a new counting rule before it binds.
 `@agent-device/daemon` remains a permanent R65 zone; the target concerns its contents, not directory retirement.
-**Entry-to-platform hop count.** The hop trace and measured hop counts belong to [ADR 0023](0023-end-state-hop-trace.md).
+**Entry-to-platform hop count.** [ADR 0023](0023-end-state-hop-trace.md) defines the hop count; the [2026-09-03 hop trace evidence](../evidence/entry-to-platform-hop-trace-2026-09-03.md) holds the measured counts and links the ordered chains at pinned commit `0e7df74a1a`.
 Composition and family runtime-loading boundaries count as hops, and package direction and named facets constrain any collapse.
 The earlier target of 14 hops is superseded and is not reachable without a separate decision on cross-cutting request-scope wrappers.
 Neither target has an owning issue, gate, or accepted budget; neither is a ratchet.
